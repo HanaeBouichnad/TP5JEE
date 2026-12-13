@@ -1,5 +1,7 @@
 package org.sid.inventoryservice.web;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.sid.inventoryservice.entities.Product;
 import org.sid.inventoryservice.repositories.ProductRepository;
 import org.springframework.web.bind.annotation.*;
@@ -16,11 +18,13 @@ public class ProductRestController {
     }
 
     @GetMapping("/products")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public List<Product> getProducts() {
         return productRepository.findAll();
     }
 
     @GetMapping("/products/{id}")
+    @PreAuthorize("hasAuthority('USER')")
     public Product getProduct(@PathVariable String id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product " + id + " not found"));
@@ -40,5 +44,10 @@ public class ProductRestController {
     @DeleteMapping("/products/{id}")
     public void deleteProduct(@PathVariable String id) {
         productRepository.deleteById(id);
+    }
+
+    @GetMapping("/auth")
+    public Authentication authentication(Authentication authentication) {
+        return authentication;
     }
 }
